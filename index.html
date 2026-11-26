@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Opening Claude…</title>
+<style>
+body{margin:0;background:#f4f6f9;color:#1a2230;font-family:"Segoe UI",system-ui,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{background:#fff;border:1px solid #e2e7ee;border-radius:16px;padding:32px 36px;max-width:520px;text-align:center;box-shadow:0 6px 24px rgba(31,58,95,.12)}
+h1{color:#1f3a5f;font-size:1.35rem;margin:0 0 8px}
+p{color:#5b6472;margin:8px 0}
+a.go{display:inline-block;margin-top:14px;background:linear-gradient(135deg,#1f3a5f,#0f766e);color:#fff;text-decoration:none;padding:12px 26px;border-radius:10px;font-weight:600;font-size:1.05rem}
+.err{color:#9b1c1c}
+</style></head>
+<body><div class="card">
+  <h1 id="t">Opening the Claude app…</h1>
+  <p id="m">If your browser asks <b>"Open Claude?"</b>, click <b>Open</b> (tick "always allow" to skip this next time).</p>
+  <a class="go" id="b" href="#">▶ Open Claude</a>
+  <p style="font-size:.8rem;margin-top:18px">Then press <b>Enter</b> in Claude. Nothing is sent anywhere by this page.</p>
+</div>
+<script>
+// Payload rides in the #fragment (never sent to the server): #f=<folder>&q=<prompt>
+// Only ever forwards to claude://code/new with a local absolute folder - nothing else.
+(function () {
+  function dec(s) { try { return decodeURIComponent(s.replace(/\+/g, '%20')); } catch (e) { return s; } }
+  var h = (location.hash || '').replace(/^#/, ''), p = {};
+  h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = dec(kv.slice(i + 1)); });
+  var f = p.f || '', q = (p.q || '').slice(0, 4000);
+  var okFolder = /^[A-Za-z]:\\[^<>"|?*]*$/.test(f) && f.indexOf('..') === -1;
+  if (!q || !okFolder) {
+    document.getElementById('t').textContent = 'This link is incomplete';
+    document.getElementById('t').className = 'err';
+    document.getElementById('m').textContent = 'Ask Claude to run /swarm again and click the new link.';
+    document.getElementById('b').style.display = 'none';
+    return;
+  }
+  var u = 'claude://code/new?folder=' + encodeURIComponent(f) + '&q=' + encodeURIComponent(q);
+  document.getElementById('b').href = u;
+  history.replaceState(null, '', location.pathname);   // drop the request from the address bar / history entry
+  location.href = u;
+})();
+</script>
+</body></html>
